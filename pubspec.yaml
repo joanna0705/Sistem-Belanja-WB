@@ -1,0 +1,9 @@
+name: food_order
+description: Sistem belanja makanan (menu, keranjang, pembayaran) dengan OOP, SOLID, dan SQLite.
+version: 1.0.0
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  sqlite3: ^2.4.0
