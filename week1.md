@@ -1,6 +1,6 @@
 #joanna cantik
 joanna
 
-joana
-jiNIAB
-IAHDHAK
+database 
+solid
+class diagram
