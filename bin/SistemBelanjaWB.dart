@@ -1,9 +1,6 @@
 import 'dart:io';
 import 'package:sqlite3/sqlite3.dart';
 
-// ============================================================
-// 1. ERROR HANDLING - custom exception (inheritance)
-// ============================================================
 class AppException implements Exception {
   final String message;
   AppException(this.message);
@@ -32,9 +29,6 @@ class AppDatabaseException extends AppException {
   AppDatabaseException(String detail) : super('Kesalahan database: $detail');
 }
 
-// ============================================================
-// Helper format rupiah
-// ============================================================
 class Fmt {
   static String rp(int v) {
     final s = v.toString();
@@ -47,9 +41,6 @@ class Fmt {
   }
 }
 
-// ============================================================
-// 2. MODEL - INHERITANCE + ENCAPSULATION + POLYMORPHISM
-// ============================================================
 abstract class MenuItem {
   final int _id; // private -> encapsulation
   final String _name;
@@ -63,8 +54,8 @@ abstract class MenuItem {
   String get name => _name;
   int get price => _price;
 
-  String get category; // di-override subclass
-  String describe(); // polymorphism
+  String get category; 
+  String describe(); 
 }
 
 class Food extends MenuItem {
@@ -126,9 +117,6 @@ class Cart {
   void clear() => _items.clear();
 }
 
-// ============================================================
-// 3. DINE IN / TAKE AWAY - Strategy (SOLID: Open/Closed)
-// ============================================================
 abstract class OrderType {
   String get label;
   int extraFee(int subtotal);
@@ -148,9 +136,7 @@ class TakeAway extends OrderType {
   int extraFee(int subtotal) => 1000; // biaya kemasan
 }
 
-// ============================================================
-// 4. PEMBAYARAN - POLYMORPHISM (QRIS & Cash)
-// ============================================================
+
 class PaymentResult {
   final String method;
   final int paid;
@@ -190,9 +176,6 @@ class QrisPayment extends PaymentMethod {
   }
 }
 
-// ============================================================
-// 5. ORDER
-// ============================================================
 class Order {
   final int? id;
   final List<CartItem> items;
@@ -215,9 +198,6 @@ class Order {
   int get total => subtotal + fee;
 }
 
-// ============================================================
-// 6. DATABASE (SQLite) + REPOSITORY (SOLID: Dependency Inversion)
-// ============================================================
 abstract class MenuRepository {
   List<MenuItem> getAll();
   MenuItem getById(int id);
@@ -353,9 +333,6 @@ class SqliteOrderRepository implements OrderRepository {
   }
 }
 
-// ============================================================
-// 7. SERVICE (SOLID: Single Responsibility + Dependency Inversion)
-// ============================================================
 class OrderService {
   final OrderRepository _orders;
   OrderService(this._orders);
@@ -389,9 +366,6 @@ class OrderService {
   }
 }
 
-// ============================================================
-// 8. UI CONSOLE
-// ============================================================
 class ConsoleApp {
   final MenuRepository _menuRepo;
   final OrderService _service;
@@ -502,9 +476,6 @@ class ConsoleApp {
   }
 }
 
-// ============================================================
-// MAIN - komposisi dependency
-// ============================================================
 void main() {
   late final AppDatabase database;
   try {
