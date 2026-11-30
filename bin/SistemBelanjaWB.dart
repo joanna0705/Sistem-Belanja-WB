@@ -42,7 +42,7 @@ class Fmt {
 }
 
 abstract class MenuItem {
-  final int _id; // private -> encapsulation
+  final int _id;
   final String _name;
   final int _price;
 
@@ -126,14 +126,14 @@ class DineIn extends OrderType {
   @override
   String get label => 'Dine In';
   @override
-  int extraFee(int subtotal) => (subtotal * 0.05).round(); // service 5%
+  int extraFee(int subtotal) => (subtotal * 0.05).round();
 }
 
 class TakeAway extends OrderType {
   @override
   String get label => 'Take Away';
   @override
-  int extraFee(int subtotal) => 1000; // biaya kemasan
+  int extraFee(int subtotal) => 1000;
 }
 
 
@@ -171,7 +171,6 @@ class QrisPayment extends PaymentMethod {
   @override
   PaymentResult pay(int total) {
     final ref = 'QRIS-${DateTime.now().millisecondsSinceEpoch}';
-    // Simulasi: scan QR berhasil, nominal pas.
     return PaymentResult(name, total, 0, ref);
   }
 }
@@ -254,12 +253,12 @@ class AppDatabase {
     if (count > 0) return;
     final stmt = db.prepare(
         'INSERT INTO menu (name, price, kind, flag) VALUES (?, ?, ?, ?)');
-    stmt.execute(['Nasi Goreng', 25000, 'food', 1]);
+    stmt.execute(['Nasi Goreng Kampung', 25000, 'food', 1]);
     stmt.execute(['Mie Ayam', 20000, 'food', 0]);
     stmt.execute(['Ayam Geprek', 22000, 'food', 1]);
     stmt.execute(['Es Teh Manis', 6000, 'drink', 1]);
     stmt.execute(['Kopi Hitam', 10000, 'drink', 0]);
-    stmt.execute(['Jus Jeruk', 12000, 'drink', 1]);
+    stmt.execute(['Jus Jeruk Creamy', 12000, 'drink', 1]);
     stmt.dispose();
   }
 
@@ -344,7 +343,7 @@ class OrderService {
     if (cart.isEmpty) throw EmptyCartException();
     final subtotal = cart.subtotal;
     final fee = type.extraFee(subtotal);
-    final payment = method.pay(subtotal + fee); // bisa throw
+    final payment = method.pay(subtotal + fee);
     final order = Order(
       items: cart.items,
       type: type,
@@ -399,19 +398,19 @@ class ConsoleApp {
             _showCart();
           case '4':
             _cart.remove(_askInt('ID menu yang dihapus: '));
-            print('Dihapus dari keranjang.');
+            print('Dimusnahkan dari keranjang.');
           case '5':
             _checkout();
           case '0':
-            print('Terima kasih!');
+            print('Thanks gess!');
             return;
           default:
-            print('Pilihan tidak valid.');
+            print('Pilihan kalian nggak valid nih!!.');
         }
       } on AppException catch (e) {
-        print('⚠ $e');
+        print('$e');
       } catch (e) {
-        print('⚠ Terjadi kesalahan tak terduga: $e');
+        print('Terjadi kesalahan tak terduga: $e');
       }
     }
   }
@@ -441,7 +440,7 @@ class ConsoleApp {
 
   void _checkout() {
     _showCart();
-    final type = _ask('Tipe pesanan (1=Dine In, 2=Take Away): ') == '1'
+    final type = _ask('Tipe pesanan (1=Makan ditempat, 2=Bawa Kabur): ') == '1'
         ? DineIn() as OrderType
         : TakeAway();
     final total = _service.total(_cart, type);
