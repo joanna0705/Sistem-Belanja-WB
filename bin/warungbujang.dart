@@ -124,14 +124,14 @@ abstract class OrderType {
 
 class DineIn extends OrderType {
   @override
-  String get label => 'Dine In';
+  String get label => 'Makan Disini';
   @override
   int extraFee(int subtotal) => (subtotal * 0.05).round();
 }
 
 class TakeAway extends OrderType {
   @override
-  String get label => 'Take Away';
+  String get label => 'Bawa Kabur';
   @override
   int extraFee(int subtotal) => 1000;
 }
@@ -249,18 +249,22 @@ class AppDatabase {
   }
 
   void _seed() {
-    final count = db.select('SELECT COUNT(*) AS c FROM menu').first['c'] as int;
-    if (count > 0) return;
-    final stmt = db.prepare(
-        'INSERT INTO menu (name, price, kind, flag) VALUES (?, ?, ?, ?)');
-    stmt.execute(['Nasi Goreng Kampung', 25000, 'food', 1]);
-    stmt.execute(['Mie Ayam', 20000, 'food', 0]);
-    stmt.execute(['Ayam Geprek', 22000, 'food', 1]);
-    stmt.execute(['Es Teh Manis', 6000, 'drink', 1]);
-    stmt.execute(['Kopi Hitam', 10000, 'drink', 0]);
-    stmt.execute(['Jus Jeruk Creamy', 12000, 'drink', 1]);
-    stmt.dispose();
-  }
+  final stmt = db.prepare('''
+    INSERT INTO menu (id, name, price, kind, flag) VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      name  = excluded.name,
+      price = excluded.price,
+      kind  = excluded.kind,
+      flag  = excluded.flag
+  ''');
+  stmt.execute([1, 'Nasi Goreng Kampung', 25000, 'food', 1]);
+  stmt.execute([2, 'Mie Ayam', 20000, 'food', 0]);
+  stmt.execute([3, 'Ayam Geprek', 22000, 'food', 1]);
+  stmt.execute([4, 'Thai tea', 6000, 'drink', 1]);
+  stmt.execute([5, 'Americano', 10000, 'drink', 0]);
+  stmt.execute([6, 'Jus Jeruk Creamy', 12000, 'drink', 1]);
+  stmt.dispose();
+}
 
   void close() => db.dispose();
 }
@@ -379,13 +383,13 @@ class ConsoleApp {
 
   int _askInt(String label) {
     final v = int.tryParse(_ask(label));
-    if (v == null) throw AppException('Input harus berupa angka.');
+    if (v == null) throw AppException('Inputnya harus angka.');
     return v;
   }
 
   void run() {
     while (true) {
-      print('\n=== WARUNG KITA ===');
+      print('\n=== WARUNG BUJANG ===');
       print('1. Lihat menu\n2. Tambah ke keranjang\n3. Lihat keranjang');
       print('4. Hapus dari keranjang\n5. Bayar\n0. Keluar');
       try {
@@ -397,7 +401,7 @@ class ConsoleApp {
           case '3':
             _showCart();
           case '4':
-            _cart.remove(_askInt('ID menu yang dihapus: '));
+            _cart.remove(_askInt(' menu yang dihapus: '));
             print('Dimusnahkan dari keranjang.');
           case '5':
             _checkout();
