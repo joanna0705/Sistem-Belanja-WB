@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:sqlite3/sqlite3.dart';
 
+// ============================================================
+// 1. ERROR HANDLING - custom exception (inheritance)
+// ============================================================
 class AppException implements Exception {
   final String message;
   AppException(this.message);
@@ -29,6 +32,9 @@ class AppDatabaseException extends AppException {
   AppDatabaseException(String detail) : super('Kesalahan database: $detail');
 }
 
+// ============================================================
+// Helper format rupiah
+// ============================================================
 class Fmt {
   static String rp(int v) {
     final s = v.toString();
@@ -41,8 +47,11 @@ class Fmt {
   }
 }
 
+// ============================================================
+// 2. MODEL - INHERITANCE + ENCAPSULATION + POLYMORPHISM
+// ============================================================
 abstract class MenuItem {
-  final int _id;
+  final int _id; // private -> encapsulation
   final String _name;
   final int _price;
 
@@ -54,8 +63,8 @@ abstract class MenuItem {
   String get name => _name;
   int get price => _price;
 
-  String get category; 
-  String describe(); 
+  String get category; // di-override subclass
+  String describe(); // polymorphism
 }
 
 class Food extends MenuItem {
@@ -117,6 +126,9 @@ class Cart {
   void clear() => _items.clear();
 }
 
+// ============================================================
+// 3. DINE IN / TAKE AWAY - Strategy (SOLID: Open/Closed)
+// ============================================================
 abstract class OrderType {
   String get label;
   int extraFee(int subtotal);
@@ -126,17 +138,19 @@ class DineIn extends OrderType {
   @override
   String get label => 'Dine In';
   @override
-  int extraFee(int subtotal) => (subtotal * 0.05).round();
+  int extraFee(int subtotal) => (subtotal * 0.05).round(); // service 5%
 }
 
 class TakeAway extends OrderType {
   @override
   String get label => 'Take Away';
   @override
-  int extraFee(int subtotal) => 1000;
+  int extraFee(int subtotal) => 1000; // biaya kemasan
 }
 
-
+// ============================================================
+// 4. PEMBAYARAN - POLYMORPHISM (QRIS & Cash)
+// ============================================================
 class PaymentResult {
   final String method;
   final int paid;
@@ -171,10 +185,14 @@ class QrisPayment extends PaymentMethod {
   @override
   PaymentResult pay(int total) {
     final ref = 'QRIS-${DateTime.now().millisecondsSinceEpoch}';
+    // Simulasi: scan QR berhasil, nominal pas.
     return PaymentResult(name, total, 0, ref);
   }
 }
 
+// ============================================================
+// 5. ORDER
+// ============================================================
 class Order {
   final int? id;
   final List<CartItem> items;
@@ -197,6 +215,9 @@ class Order {
   int get total => subtotal + fee;
 }
 
+// ============================================================
+// 6. DATABASE (SQLite) + REPOSITORY (SOLID: Dependency Inversion)
+// ============================================================
 abstract class MenuRepository {
   List<MenuItem> getAll();
   MenuItem getById(int id);
@@ -253,12 +274,12 @@ class AppDatabase {
     if (count > 0) return;
     final stmt = db.prepare(
         'INSERT INTO menu (name, price, kind, flag) VALUES (?, ?, ?, ?)');
-    stmt.execute(['Nasi Goreng Kampung', 25000, 'food', 1]);
+    stmt.execute(['Nasi Goreng', 25000, 'food', 1]);
     stmt.execute(['Mie Ayam', 20000, 'food', 0]);
     stmt.execute(['Ayam Geprek', 22000, 'food', 1]);
     stmt.execute(['Es Teh Manis', 6000, 'drink', 1]);
     stmt.execute(['Kopi Hitam', 10000, 'drink', 0]);
-    stmt.execute(['Jus Jeruk Creamy', 12000, 'drink', 1]);
+    stmt.execute(['Jus Jeruk', 12000, 'drink', 1]);
     stmt.dispose();
   }
 
@@ -332,6 +353,9 @@ class SqliteOrderRepository implements OrderRepository {
   }
 }
 
+// ============================================================
+// 7. SERVICE (SOLID: Single Responsibility + Dependency Inversion)
+// ============================================================
 class OrderService {
   final OrderRepository _orders;
   OrderService(this._orders);
@@ -343,7 +367,7 @@ class OrderService {
     if (cart.isEmpty) throw EmptyCartException();
     final subtotal = cart.subtotal;
     final fee = type.extraFee(subtotal);
-    final payment = method.pay(subtotal + fee);
+    final payment = method.pay(subtotal + fee); // bisa throw
     final order = Order(
       items: cart.items,
       type: type,
@@ -365,6 +389,9 @@ class OrderService {
   }
 }
 
+// ============================================================
+// 8. UI CONSOLE
+// ============================================================
 class ConsoleApp {
   final MenuRepository _menuRepo;
   final OrderService _service;
@@ -398,19 +425,19 @@ class ConsoleApp {
             _showCart();
           case '4':
             _cart.remove(_askInt('ID menu yang dihapus: '));
-            print('Dimusnahkan dari keranjang.');
+            print('Dihapus dari keranjang.');
           case '5':
             _checkout();
           case '0':
-            print('Thanks gess!');
+            print('Terima kasih!');
             return;
           default:
-            print('Pilihan kalian nggak valid nih!!.');
+            print('Pilihan tidak valid.');
         }
       } on AppException catch (e) {
-        print('$e');
+        print('⚠ $e');
       } catch (e) {
-        print('Terjadi kesalahan tak terduga: $e');
+        print('⚠ Terjadi kesalahan tak terduga: $e');
       }
     }
   }
@@ -440,7 +467,7 @@ class ConsoleApp {
 
   void _checkout() {
     _showCart();
-    final type = _ask('Tipe pesanan (1=Makan ditempat, 2=Bawa Kabur): ') == '1'
+    final type = _ask('Tipe pesanan (1=Dine In, 2=Take Away): ') == '1'
         ? DineIn() as OrderType
         : TakeAway();
     final total = _service.total(_cart, type);
@@ -475,6 +502,9 @@ class ConsoleApp {
   }
 }
 
+// ============================================================
+// MAIN - komposisi dependency
+// ============================================================
 void main() {
   late final AppDatabase database;
   try {
