@@ -1,4 +1,4 @@
-name: warungbujang
+name: wb
 description: Sistem belanja makanan (menu, keranjang, pembayaran) dengan OOP, SOLID, dan SQLite.
 version: 1.0.0
 

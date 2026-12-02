@@ -42,7 +42,7 @@ class Fmt {
 }
 
 abstract class MenuItem {
-  final int _id;
+  final int _id; 
   final String _name;
   final int _price;
 
@@ -54,7 +54,7 @@ abstract class MenuItem {
   String get name => _name;
   int get price => _price;
 
-  String get category; 
+  String get category;
   String describe(); 
 }
 
@@ -124,18 +124,17 @@ abstract class OrderType {
 
 class DineIn extends OrderType {
   @override
-  String get label => 'Makan Disini';
+  String get label => 'Dine In';
   @override
-  int extraFee(int subtotal) => (subtotal * 0.05).round();
+  int extraFee(int subtotal) => (subtotal * 0.05).round(); // service 5%
 }
 
 class TakeAway extends OrderType {
   @override
-  String get label => 'Bawa Kabur';
+  String get label => 'Take Away';
   @override
-  int extraFee(int subtotal) => 1000;
+  int extraFee(int subtotal) => 1000; // biaya kemasan
 }
-
 
 class PaymentResult {
   final String method;
@@ -347,7 +346,7 @@ class OrderService {
     if (cart.isEmpty) throw EmptyCartException();
     final subtotal = cart.subtotal;
     final fee = type.extraFee(subtotal);
-    final payment = method.pay(subtotal + fee);
+    final payment = method.pay(subtotal + fee); // bisa throw
     final order = Order(
       items: cart.items,
       type: type,
@@ -383,7 +382,7 @@ class ConsoleApp {
 
   int _askInt(String label) {
     final v = int.tryParse(_ask(label));
-    if (v == null) throw AppException('Inputnya harus angka.');
+    if (v == null) throw AppException('Input harus berupa angka.');
     return v;
   }
 
@@ -401,20 +400,20 @@ class ConsoleApp {
           case '3':
             _showCart();
           case '4':
-            _cart.remove(_askInt(' menu yang dihapus: '));
-            print('Dimusnahkan dari keranjang.');
+            _cart.remove(_askInt('ID menu yang dihapus: '));
+            print('Dihapus dari keranjang.');
           case '5':
             _checkout();
           case '0':
-            print('Thanks gess!');
+            print('Terima kasih!');
             return;
           default:
-            print('Pilihan kalian nggak valid nih!!.');
+            print('Pilihan tidak valid.');
         }
       } on AppException catch (e) {
-        print('$e');
+        print('⚠ $e');
       } catch (e) {
-        print('Terjadi kesalahan tak terduga: $e');
+        print('⚠ Terjadi kesalahan tak terduga: $e');
       }
     }
   }
@@ -444,7 +443,7 @@ class ConsoleApp {
 
   void _checkout() {
     _showCart();
-    final type = _ask('Tipe pesanan (1=Makan ditempat, 2=Bawa Kabur): ') == '1'
+    final type = _ask('Tipe pesanan (1=Dine In, 2=Take Away): ') == '1'
         ? DineIn() as OrderType
         : TakeAway();
     final total = _service.total(_cart, type);
